@@ -286,7 +286,13 @@ public class ResolverListAdapter extends BaseAdapter {
                     mBaseResolveList);
             return currentResolveList;
         } else {
-            return getResolversForUser(mUserHandle);
+            List<ResolvedComponentInfo> currentResolveList = getResolversForUser(mUserHandle);
+            if (currentResolveList.size() > 1) {
+                Log.d(TAG, "removeIf car framework package stubs: com.android.car.frameworkpackagestubs!");
+                currentResolveList.removeIf(info -> info.name.getPackageName()
+                        .equals("com.android.car.frameworkpackagestubs"));
+            }
+            return currentResolveList;
         }
     }
 

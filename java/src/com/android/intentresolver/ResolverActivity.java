@@ -199,6 +199,8 @@ public class ResolverActivity extends FragmentActivity implements
     private PackageMonitor mPersonalPackageMonitor;
     private PackageMonitor mWorkPackageMonitor;
 
+    protected boolean mIsAutomotiveAndHeadlessMode;
+
     @VisibleForTesting
     protected AbstractMultiProfilePagerAdapter mMultiProfilePagerAdapter;
 
@@ -392,6 +394,9 @@ public class ResolverActivity extends FragmentActivity implements
             boolean safeForwardingMode) {
         setTheme(appliedThemeResId());
         super.onCreate(savedInstanceState);
+        mIsAutomotiveAndHeadlessMode =
+                getPackageManager().hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
+                        && UserManager.isHeadlessSystemUserMode();
 
         // Determine whether we should show that intent is forwarded
         // from managed profile to owner or other way around.
@@ -1289,6 +1294,9 @@ public class ResolverActivity extends FragmentActivity implements
     }
 
     protected final UserHandle getPersonalProfileUserHandle() {
+        if (mIsAutomotiveAndHeadlessMode) {
+            return UserHandle.of(UserHandle.myUserId());
+        }
         return getAnnotatedUserHandles().personalProfileUserHandle;
     }
 
@@ -1296,17 +1304,26 @@ public class ResolverActivity extends FragmentActivity implements
     // @NonFinalForTesting
     @Nullable
     protected UserHandle getWorkProfileUserHandle() {
+        if (mIsAutomotiveAndHeadlessMode) {
+            return null;
+        }
         return getAnnotatedUserHandles().workProfileUserHandle;
     }
 
     // TODO: have tests override `getAnnotatedUserHandles()`, and make this method `final`.
     @Nullable
     protected UserHandle getCloneProfileUserHandle() {
+        if (mIsAutomotiveAndHeadlessMode) {
+            return null;
+        }
         return getAnnotatedUserHandles().cloneProfileUserHandle;
     }
 
     // TODO: have tests override `getAnnotatedUserHandles()`, and make this method `final`.
     protected UserHandle getTabOwnerUserHandleForLaunch() {
+        if (mIsAutomotiveAndHeadlessMode) {
+            return UserHandle.of(UserHandle.myUserId());
+        }
         return getAnnotatedUserHandles().tabOwnerUserHandleForLaunch;
     }
 

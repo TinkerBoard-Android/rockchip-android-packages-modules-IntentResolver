@@ -238,6 +238,9 @@ public class ChooserActivity extends ResolverActivity implements
         mLatencyTracker.onActionStart(ACTION_LOAD_SHARE_SHEET);
 
         getEventLog().logSharesheetTriggered();
+        mIsAutomotiveAndHeadlessMode =
+                getPackageManager().hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
+                        && UserManager.isHeadlessSystemUserMode();
 
         mFeatureFlagRepository = createFeatureFlagRepository();
         mIntegratedDeviceComponents = getIntegratedDeviceComponents();
